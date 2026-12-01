@@ -677,6 +677,9 @@ td.num,.gasto .g-amt .v,.list-head .count{font-family:var(--font-d);font-weight:
       <button type="button" data-side="usuarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M15.5 3.13a4 4 0 0 1 0 7.75"/></svg>Supervisores</button>
       <button type="button" data-side="locales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 8.5V21h14V8.5"/><path d="M10 21v-6h4v6"/></svg>Locales</button>
       <button type="button" data-side="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
+      <div class="grp-t">Ayuda</div>
+      <button type="button" data-side="guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Guía de uso</button>
+      <button type="button" data-side="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mi cuenta</button>
     </nav>
     <div class="v-me">
       <span class="av" id="v-av">–</span>
@@ -1218,21 +1221,21 @@ function marcoAdmin(u){
   const nom = u.nombre || '';
   $('#v-av').textContent = nom.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('') || '–';
   $('#v-nombre').textContent = nom;
-  const titulos = { inicio: 'Inicio', detalle: 'Comprobantes', resumen: 'Cierre por supervisor', config: 'Configuración' };
-  const bajadas = { detalle: 'Todo lo que rindieron los supervisores en el período.', resumen: 'Cuánto rindió cada supervisor en el período, listo para el cierre.', config: 'Conexiones e inteligencia artificial.' };
+  const titulos = { inicio: 'Inicio', detalle: 'Comprobantes', resumen: 'Cierre por supervisor', config: 'Configuración', guia: 'Guía de uso', cuenta: 'Mi cuenta' };
+  const bajadas = { detalle: 'Todo lo que rindieron los supervisores en el período.', resumen: 'Cuánto rindió cada supervisor en el período, listo para el cierre.', config: 'Conexiones e inteligencia artificial.', guia: 'Cómo rinden los supervisores y cómo se cierra el período.', cuenta: u.email || '' };
   document.querySelectorAll('#v-side [data-side]').forEach(b => b.onclick = () => {
     const k = b.dataset.side;
     if (k === 'usuarios') return $('#adm-usuarios').click();
     if (k === 'locales') return $('#adm-locales').click();
     mostrarInicio(k === 'inicio');
-    mostrarConfig(k === 'config');
+    mostrarConfig(k === 'config' || k === 'guia' || k === 'cuenta', k);
     $('#adm-enc').classList.toggle('hidden', k === 'inicio');
     if (bajadas[k]) { $('#adm-enc-t').textContent = titulos[k]; $('#adm-enc-p').textContent = bajadas[k]; }
     if (k !== 'config' && k !== 'inicio') {
       const seg = document.querySelector(`#adm-vista button[data-v="${k}"]`);
       if (seg) seg.click();
     }
-    document.querySelectorAll('#v-side [data-side="inicio"],#v-side [data-side="detalle"],#v-side [data-side="resumen"],#v-side [data-side="config"]').forEach(x => x.classList.toggle('activo', x === b));
+    document.querySelectorAll('#v-side [data-side="inicio"],#v-side [data-side="detalle"],#v-side [data-side="resumen"],#v-side [data-side="config"],#v-side [data-side="guia"],#v-side [data-side="cuenta"]').forEach(x => x.classList.toggle('activo', x === b));
     $('#v-titulo').textContent = titulos[k] || 'Viáticos';
   });
 }
@@ -2719,11 +2722,39 @@ function htmlSaludGemini(g, extras = []) {
 }
 
 /* Configuración (compu): reemplaza la lista de comprobantes por el estado de la lectura automática */
-function mostrarConfig(on){
+function mostrarConfig(on, cual = 'config'){
   ['#adm-stats','#adm-panel'].forEach(sel => $(sel).classList.toggle('hidden', on));
   document.querySelectorAll('#adm-view .adm-main > .toolbar').forEach(t => t.classList.toggle('hidden', on));
   $('#adm-config').classList.toggle('hidden', !on);
-  if (on) cargarSalud($('#adm-config-cont'));
+  if (!on) return;
+  // Guía de uso y Mi cuenta usan el mismo lugar que Configuración (como en el resto de las Herramientas)
+  if (cual === 'guia') $('#adm-config-cont').innerHTML = guiaViaticos();
+  else if (cual === 'cuenta') $('#adm-config-cont').innerHTML = cuentaViaticos();
+  else cargarSalud($('#adm-config-cont'));
+}
+function guiaViaticos(){
+  return `<div class="guia-v">
+    <h2>Lo que hacen los supervisores (en el celu)</h2>
+    <p><b>1.</b> Entran desde el portal de Herramientas y tocan <b>Escanear</b> o <b>Subir factura</b>.</p>
+    <p><b>2.</b> La IA lee el comprobante: comercio, fecha, importe y categoría. Revisan, corrigen si hace falta y guardan.</p>
+    <p><b>3.</b> Lo que cargan se ve acá al instante y pasa solo a <b>Gastos con tarjeta y efectivo</b> para ir a Shares.</p>
+    <h2>Lo que hacés vos (administración)</h2>
+    <p><b>Inicio:</b> cuánto se rindió en el período y quién falta.</p>
+    <p><b>Comprobantes:</b> todo lo rendido, con su foto; se filtra por período, categoría y supervisor, y se baja a Excel o PDF.</p>
+    <p><b>Cierre por supervisor:</b> cuánto rindió cada uno en el período, listo para el cierre.</p>
+    <p><b>Supervisores y Locales:</b> quién rinde y a qué local va cada gasto.</p>
+    <p><b>Configuración:</b> la salud de las conexiones y el gasto en lectura con IA.</p>
+    <p class="nota-v">¿Dudas? Escribile a Juan (contabilidad@luccianos.com.ar).</p>
+  </div>`;
+}
+function cuentaViaticos(){
+  const u = (session && session.user) || {};
+  return `<div class="guia-v">
+    <h2>${esc(u.nombre || '')}</h2>
+    <p>${esc(u.email || '')}</p>
+    <p>Usás el mismo usuario en todas las herramientas de Lucciano's. La contraseña y los permisos se manejan desde el portal.</p>
+    <p><a class="btn" href="${PORTAL}" style="text-decoration:none;display:inline-block;margin-top:6px">Ir al portal</a></p>
+  </div>`;
 }
 // Configuración: pestañas Salud e IA (bloques comunes saludHtml / iaHtml, iguales a las otras apps)
 let cfgTab = 'salud';
@@ -2951,7 +2982,7 @@ if('serviceWorker' in navigator){
 /* ---- Aviso de versión nueva (igual en todas las herramientas): si mientras la app está abierta se publica una
    versión nueva, aparece abajo "Hay una versión nueva" con el botón Actualizar. Se revisa cada 5 minutos y al volver a la pestaña. ---- */
 (function avisoVersionNueva() {
-  const APP = 'Viáticos', MODO = 'sw', BUILD = 'viaticos-v55';   // BUILD = nombre de la versión de esta copia (el mismo que CACHE en sw.js)
+  const APP = 'Viáticos', MODO = 'sw', BUILD = 'viaticos-v56';   // BUILD = nombre de la versión de esta copia (el mismo que CACHE en sw.js)
   let mostrado = false, base = null;
   async function hayNueva() {
     if (MODO === 'v') {
@@ -2993,7 +3024,14 @@ if('serviceWorker' in navigator){
       .herr-version button:hover { background: #b9d59a; }
       @keyframes herr-v-in { from { opacity: 0; transform: translate(-50%, 12px); } }
       @media (max-width: 860px) { .herr-version { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
-    </style>`);
+    
+/* Guía de uso y Mi cuenta */
+.guia-v { max-width: 760px; }
+.guia-v h2 { font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+.guia-v h2:first-child { margin-top: 0; }
+.guia-v p { margin: 0 0 8px; line-height: 1.55; }
+.guia-v .nota-v { color: var(--ink-soft, #6c6a62); margin-top: 14px; }
+</style>`);
     const d = document.createElement('div');
     d.className = 'herr-version'; d.setAttribute('role', 'status');
     d.innerHTML = `<span><b>Hay una versión nueva</b> de ${APP}</span><button type="button">Actualizar</button>`;
