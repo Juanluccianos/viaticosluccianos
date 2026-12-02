@@ -632,6 +632,10 @@ td.num,.gasto .g-amt .v,.list-head .count{font-family:var(--font-d);font-weight:
 #update-banner{display:none!important}   /* reemplazado por el aviso común de versión nueva */
 
 .redibujo-suave *, .redibujo-suave *::before, .redibujo-suave *::after{animation:none!important;transition:none!important}
+
+/* ---------- Encabezados fijos en listas largas (2026-12-02): la tabla larga se desplaza dentro de su recuadro y el encabezado queda arriba ---------- */
+.panel:has(> table > tbody > tr:nth-child(13)), .cfg-tw:has(> table > tbody > tr:nth-child(13)) { max-height: calc(100dvh - 190px); min-height: 320px; overflow: auto; overscroll-behavior: contain; }
+.panel:has(> table > tbody > tr:nth-child(13)) > table > thead th, .cfg-tw:has(> table > tbody > tr:nth-child(13)) > table > thead th { position: sticky; top: 0; z-index: 3; box-shadow: inset 0 -1.5px 0 var(--line); }
 </style>
 </head>
 <body>
