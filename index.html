@@ -638,6 +638,40 @@ td.num,.gasto .g-amt .v,.list-head .count{font-family:var(--font-d);font-weight:
 /* ---------- Encabezados fijos en listas largas (2026-12-02): la tabla larga se desplaza dentro de su recuadro y el encabezado queda arriba ---------- */
 .panel:has(> table > tbody > tr:nth-child(13)), .cfg-tw:has(> table > tbody > tr:nth-child(13)) { max-height: calc(100dvh - 190px); min-height: 320px; overflow: auto; overscroll-behavior: contain; }
 .panel:has(> table > tbody > tr:nth-child(13)) > table > thead th, .cfg-tw:has(> table > tbody > tr:nth-child(13)) > table > thead th { position: sticky; top: 0; z-index: 3; box-shadow: inset 0 -1.5px 0 var(--line); }
+
+/* ---- 2026-12-02: Mi cuenta, buscador y tu nombre abajo, iguales a las otras Herramientas */
+.v-me a.av, .v-me a.who { text-decoration: none; }
+.v-me a.who { color: inherit; }
+#v-side [data-side="cuenta"] { display: none !important; }
+.v-me a.who:hover b { text-decoration: underline; }
+.v-me button.ibtn { border: 0; background: none; cursor: pointer; padding: 0; }
+.v-buscar { cursor: text; }
+.v-buscar input { flex: 1; min-width: 0; border: 0 !important; outline: 0; background: none !important; box-shadow: none !important; padding: 0 !important; font: inherit; font-size: 13.5px; color: var(--ink); height: auto; }
+.v-buscar input::-webkit-search-cancel-button { display: none; }
+.cuenta-v { max-width: 560px; }
+.cuenta-v h2 { margin: 0 0 12px; font: 700 17px var(--font-d); }
+.cuenta-v p { margin: 0 0 14px; color: var(--ink-soft); }
+.btn-negro-v { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 14px; text-decoration: none; }
+.btn-negro-v:hover { opacity: .9; }
+/* ---- Modo oscuro (panel de administración; los mismos colores que el resto de las Herramientas) */
+:root[data-theme="dark"] {
+  --ink: #f2f1ec; --ink-soft: #9c9a92; --paper: #111213; --paper-2: #202124; --crema: #18191b;
+  --line: #2a2b2f; --line-strong: #3a3c41; --side: #141516; --side-hover: #1f2023;
+  --accent: #8fc25a; --accent-dk: #9bcb67; --accent-soft: #223018; --accent-ink: #a3d16f; --verde: #8fc25a;
+  --bordo: #f2776c; --shadow: 0 1px 2px rgba(0,0,0,.4); --sh-2: 0 16px 40px rgba(0,0,0,.6);
+  --c-line: #2a2b2f; --c-s2: #202124; --c-s: #18191b; --c-mut: #9c9a92;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+:root[data-theme="dark"] .v-side img, :root[data-theme="dark"] .tb-logo { filter: invert(1); }
+:root[data-theme="dark"] .v-me .av { background: var(--ink); color: #111213; }
+:root[data-theme="dark"] .ini-kpi.destacado { background: #2b3a1f; color: var(--ink); }
+:root[data-theme="dark"] .btn-negro-v { color: #111213; }
+:root[data-theme="dark"] .v-nav button.activo { background: var(--crema); box-shadow: none; }
+:root[data-theme="dark"] .ini-kpi.destacado, :root[data-theme="dark"] .ini-kpi.destacado * { color: #cfe7a8 !important; }
+:root[data-theme="dark"] .panel, :root[data-theme="dark"] .ini-card, :root[data-theme="dark"] .kpi, :root[data-theme="dark"] .stat { background: var(--crema); }
+:root[data-theme="dark"] thead th { background: var(--paper-2); color: var(--ink-soft); }
+:root[data-theme="dark"] select, :root[data-theme="dark"] input, :root[data-theme="dark"] .sel { background: var(--crema); color: var(--ink); border-color: var(--line-strong); }
 </style>
 </head>
 <body>
@@ -685,11 +719,12 @@ td.num,.gasto .g-amt .v,.list-head .count{font-family:var(--font-d);font-weight:
       <button type="button" data-side="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
       <div class="grp-t">Ayuda</div>
       <button type="button" data-side="guia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Guía de uso</button>
-      <button type="button" data-side="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mi cuenta</button>
+      <button type="button" data-side="cuenta" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mi cuenta</button>
     </nav>
     <div class="v-me">
-      <span class="av" id="v-av">–</span>
-      <div class="who"><b id="v-nombre"></b><small>Administrador</small></div>
+      <a class="av" id="v-av" href="#" data-cuenta title="Mi cuenta">–</a>
+      <a class="who" href="#" data-cuenta title="Mi cuenta"><b id="v-nombre"></b><small>Administrador</small></a>
+      <button type="button" class="ibtn" id="b-tema" title="Claro / oscuro" aria-label="Cambiar tema"></button>
       <a class="ibtn" href="https://herramientas.luccianos.com.ar" title="Volver al portal" aria-label="Volver al portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></a>
     </div>
   </aside>
@@ -740,7 +775,7 @@ td.num,.gasto .g-amt .v,.list-head .count{font-family:var(--font-d);font-weight:
 
   <!-- ---- ADMIN ---- -->
   <main id="adm-view" class="hidden">
-    <header class="v-top"><h1 id="v-titulo">Comprobantes</h1><div class="grow"></div><span class="tb-sub" id="v-sub"></span><button type="button" class="v-buscar" id="v-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar comprobante o CUIT…</span><kbd>Ctrl K</kbd></button><button type="button" class="v-refrescar" id="v-refrescar" title="Actualizar" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button></header>
+    <header class="v-top"><h1 id="v-titulo">Comprobantes</h1><div class="grow"></div><span class="tb-sub" id="v-sub"></span><label class="v-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="buscar-global" type="search" placeholder="Buscar comprobante o CUIT…" autocomplete="off" aria-label="Buscar comprobante o CUIT (Ctrl K)"><kbd>Ctrl K</kbd></label><button type="button" class="v-refrescar" id="v-refrescar" title="Actualizar" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button></header>
     <div class="adm-shell">
       <aside class="adm-nav" id="adm-nav"></aside>
       <div class="adm-main">
@@ -1223,12 +1258,24 @@ function renderInicio(){
   cont.querySelectorAll('.ini-ult').forEach(b => b.onclick = () => { if (typeof abrirDetalleAdmin === 'function') abrirDetalleAdmin(ult[+b.dataset.i]); });
   $('#ini-ver-todo').onclick = () => document.querySelector('#v-side [data-side="detalle"]').click();
 }
+function temaVia(){ try { return localStorage.getItem('viaticos_tema') || 'light'; } catch (e) { return 'light'; } }
+function aplicarTemaVia(t){ document.documentElement.dataset.theme = t; }
+aplicarTemaVia(temaVia());
+function pintarBotonTema(){
+  const b = $('#b-tema'); if (!b) return;
+  const LUNA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  b.innerHTML = temaVia() === 'dark' ? SOL : LUNA;
+  b.onclick = () => { const t = temaVia() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('viaticos_tema', t); } catch (e) { /* sin storage */ } aplicarTemaVia(t); pintarBotonTema(); };
+}
 function marcoAdmin(u){
   const nom = u.nombre || '';
   $('#v-av').textContent = nom.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('') || '–';
   $('#v-nombre').textContent = nom;
   const titulos = { inicio: 'Inicio', detalle: 'Comprobantes', resumen: 'Cierre por supervisor', config: 'Configuración', guia: 'Guía de uso', cuenta: 'Mi cuenta' };
-  const bajadas = { detalle: 'Todo lo que rindieron los supervisores en el período.', resumen: 'Cuánto rindió cada supervisor en el período, listo para el cierre.', config: 'Conexiones e inteligencia artificial.', guia: 'Cómo rinden los supervisores y cómo se cierra el período.', cuenta: u.email || '' };
+  const bajadas = { detalle: 'Todo lo que rindieron los supervisores en el período.', resumen: 'Cuánto rindió cada supervisor en el período, listo para el cierre.', config: 'Conexiones e inteligencia artificial.', guia: 'Cómo rinden los supervisores y cómo se cierra el período.', cuenta: [u.email, 'rol ' + (u.rol || 'admin')].filter(Boolean).join(' · ') };
+  document.querySelectorAll('.v-me [data-cuenta]').forEach(a => a.onclick = (e) => { e.preventDefault(); document.querySelector('#v-side [data-side="cuenta"]').click(); });
+  pintarBotonTema();
   document.querySelectorAll('#v-side [data-side]').forEach(b => b.onclick = () => {
     const k = b.dataset.side;
     if (k === 'usuarios') return $('#adm-usuarios').click();
@@ -1236,7 +1283,7 @@ function marcoAdmin(u){
     mostrarInicio(k === 'inicio');
     mostrarConfig(k === 'config' || k === 'guia' || k === 'cuenta', k);
     $('#adm-enc').classList.toggle('hidden', k === 'inicio');
-    if (bajadas[k]) { $('#adm-enc-t').textContent = titulos[k]; $('#adm-enc-p').textContent = bajadas[k]; }
+    if (titulos[k] && k !== 'inicio') { $('#adm-enc-t').textContent = titulos[k]; $('#adm-enc-p').textContent = bajadas[k] || ''; }
     if (k !== 'config' && k !== 'inicio') {
       const seg = document.querySelector(`#adm-vista button[data-v="${k}"]`);
       if (seg) seg.click();
@@ -1993,7 +2040,7 @@ function initAdmin(){
   $('#adm-min').oninput=refrescarVista;
   $('#adm-max').oninput=refrescarVista;
   $('#adm-limpiar').onclick=()=>{
-    $('#adm-buscar').value=''; $('#adm-local').value=''; $('#adm-min').value=''; $('#adm-max').value='';
+    $('#adm-buscar').value=''; $('#buscar-global').value=''; $('#adm-local').value=''; $('#adm-min').value=''; $('#adm-max').value='';
     $('#adm-categoria').value='';
     refrescarVista();
   };
@@ -2008,10 +2055,16 @@ function initAdmin(){
   });
   cargarUsuariosParaNav();
   loadAdmin();
-  const irABuscar = () => { document.querySelector('#v-side [data-side="detalle"]')?.click(); setTimeout(() => { $('#adm-buscar').focus(); $('#adm-buscar').select(); }, 0); };
-  $('#v-buscar').onclick = irABuscar;
+  // Buscador de arriba: filtra la lista de Comprobantes mientras escribís (si estás en otra sección, te lleva ahí)
+  const bg = $('#buscar-global');
+  const enComprobantes = () => document.querySelector('#v-side [data-side="detalle"]')?.classList.contains('activo');
+  bg.oninput = () => {
+    if (!enComprobantes()) { document.querySelector('#v-side [data-side="detalle"]')?.click(); bg.focus(); }
+    $('#adm-buscar').value = bg.value; refrescarVista();
+  };
+  $('#adm-buscar').addEventListener('input', () => { bg.value = $('#adm-buscar').value; });
   $('#v-refrescar').onclick = loadAdmin;
-  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.body.classList.contains('es-admin')) { e.preventDefault(); irABuscar(); } });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.body.classList.contains('es-admin')) { e.preventDefault(); bg.focus(); bg.select(); } });
 
   // Refresco automático: los gastos que cargan los supervisores aparecen
   // solos, sin que el admin tenga que recargar la página.
@@ -2754,13 +2807,9 @@ function guiaViaticos(){
   </div>`;
 }
 function cuentaViaticos(){
-  const u = (session && session.user) || {};
-  return `<div class="guia-v">
-    <h2>${esc(u.nombre || '')}</h2>
-    <p>${esc(u.email || '')}</p>
+  return `<div class="cuenta-v"><h2>Usuario y contraseña</h2>
     <p>Usás el mismo usuario en todas las herramientas de Lucciano's. La contraseña y los permisos se manejan desde el portal.</p>
-    <p><a class="btn" href="${PORTAL}" style="text-decoration:none;display:inline-block;margin-top:6px">Ir al portal</a></p>
-  </div>`;
+    <a class="btn-negro-v" href="${PORTAL}">Ir al portal</a></div>`;
 }
 // Configuración: pestañas Salud e IA (bloques comunes saludHtml / iaHtml, iguales a las otras apps)
 let cfgTab = 'salud';
