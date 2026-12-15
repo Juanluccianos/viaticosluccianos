@@ -2248,7 +2248,7 @@ function sharesInfo(x){
   if(e==='cargada') return {txt:'Sí', cls:'si', ord:3, tip:'Cargado en Shares'+(d?' · '+d:'')};
   if(e==='rechazada') return {txt:'No', cls:'rech', ord:0, tip:'Rechazado en Facturas efectivo'+(d?': '+d:'')};
   if(e==='enviado') return {txt:'No', cls:'no', ord:1, tip:'En Facturas efectivo, todavía no se mandó a Shares'+(d?' ('+d+')':'')};
-  if(e==='pendiente'||e==='error') return {txt:'No', cls:'no', ord:1, tip:'Todavía no llegó a Facturas efectivo'+(e==='error'&&d?': '+d:' (se reintenta solo)')};
+  if(e==='pendiente'||e==='error') return {txt:'No', cls:'no', ord:1, tip:'Todavía no llegó a Facturas efectivo'+(e==='error'&&d?': '+d:' (se reintenta automáticamente)')};
   return {txt:'—', cls:'na', ord:2, tip:'Anterior a la conexión con Facturas efectivo (se cargó a mano)'};
 }
 function renderDetalle(){
@@ -2834,7 +2834,7 @@ function guiaViaticos(){
     <p><b>Cierre por supervisor:</b> cuánto rindió cada uno en el período, listo para el cierre.</p>
     <p><b>Supervisores y Locales:</b> quién rinde y a qué local va cada gasto.</p>
     <p><b>Configuración:</b> la salud de las conexiones y el gasto en lectura con IA.</p>
-    <p class="nota-v">¿Dudas? Escribile a Juan (contabilidad@luccianos.com.ar).</p>
+    <p class="nota-v">Consultas: contabilidad@luccianos.com.ar</p>
   </div>`;
 }
 function cuentaViaticos(){
