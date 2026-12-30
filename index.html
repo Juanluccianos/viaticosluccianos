@@ -2,6 +2,9 @@
 <html lang="es-AR">
 <head>
 <meta charset="UTF-8">
+<!-- Con quién puede hablar esta página: sus propios archivos, nuestros servidores y las librerías. A cualquier otro lado, el navegador lo frena -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev; media-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev; connect-src 'self' data: blob: https://*.lucciano-viaticos.workers.dev https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f6f5f2">
 <title>Viáticos · Lucciano's</title>
@@ -1056,9 +1059,10 @@ html, body { touch-action: manipulation; }
 /* =======================================================================
    CONFIG
    Cambiá API_BASE por la URL de tu Worker de Cloudflare.
-   Se puede overridear en runtime con localStorage 'viaticos_api'.
+   La dirección es fija: no se puede cambiar desde un link ni queda guardada en el navegador.
    ======================================================================= */
-const API_BASE = localStorage.getItem('viaticos_api') || 'https://viaticos-api.lucciano-viaticos.workers.dev';
+try{ localStorage.removeItem('viaticos_api'); }catch(e){ /* sin storage */ }
+const API_BASE = 'https://viaticos-api.lucciano-viaticos.workers.dev';
 /* Login único: la sesión viene del portal de Herramientas (Worker acceso-api) */
 const PORTAL = 'https://herramientas.luccianos.com.ar';
 const ACCESO_API = 'https://acceso-api.lucciano-viaticos.workers.dev';
@@ -1233,6 +1237,7 @@ function doLogout(){
   if(supPollId){ clearInterval(supPollId); supPollId=null; }
   if(supVisHandler){ document.removeEventListener('visibilitychange', supVisHandler); supVisHandler=null; }
   session=null; localStorage.removeItem('viaticos_session');
+  paseFotos=null; paseAt=0; localStorage.removeItem('viaticos_pase');
   $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
   colorBarra(COLOR_APP);
 }
@@ -1243,6 +1248,7 @@ function doLogout(){
 async function chequearSesion(){
   if(!session?.token) return;
   const r = await api('/api/me');
+  guardarPase(r?.pase_fotos);
   if(r?.token && session){
     session.token = r.token;
     localStorage.setItem('viaticos_session', JSON.stringify(session));
@@ -1703,7 +1709,7 @@ const ZXING_URL='https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/
 let _zxingCarga=null;
 function cargarZXing(){
   if(window.ZXingWASM) return Promise.resolve(window.ZXingWASM);
-  if(!_zxingCarga) _zxingCarga=new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src=ZXING_URL; sc.onload=()=>ok(window.ZXingWASM); sc.onerror=()=>{_zxingCarga=null; mal(new Error('no cargó zxing'));}; document.head.appendChild(sc); });
+  if(!_zxingCarga) _zxingCarga=new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src=ZXING_URL; sc.integrity='sha384-QC47FHUZO+87u+i1QFMWvAoMht+5U93AEmyo0I+tluiuxSUcR0G02y4UmyeNbXd4'; sc.crossOrigin='anonymous'; sc.onload=()=>ok(window.ZXingWASM); sc.onerror=()=>{_zxingCarga=null; mal(new Error('no cargó zxing'));}; document.head.appendChild(sc); });
   return _zxingCarga;
 }
 const esQRArca = t => /[?&]p=/.test(String(t||'')) && /qr/i.test(String(t||''));
@@ -2316,13 +2322,26 @@ function exportCSV(){
   const head=['Supervisor','Local','Fecha rendición','CUIT','Razon social','Tipo','Categoria','Neto','IVA','Percepciones','Imp. internos','Total'];
   const rows=g.map(x=>[x.supervisor,x.local||'',detFecha(x.fecha_rendicion),x.cuit||'',x.razon_social||'',
     x.tipo_comprobante||'',x.categoria,x.neto||0,x.iva||0,x.percepciones||0,x.impuestos_internos||0,x.total||0]);
-  const csv=[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const csv=[head,...rows].map(r=>r.map(c=>{ const t=String(c); return `"${(/^([=+@\t\r]|-.)/.test(t) && !/^[+-]?[\d.,]+$/.test(t) ? "'"+t : t).replace(/"/g,'""')}"`; }).join(';')).join('\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=`viaticos_${$('#adm-periodo').value}.csv`; a.click();
 }
-function imgUrl(key){ return API_BASE+'/api/imagen/'+encodeURIComponent(key)+'?t='+(session?.token||''); }
+// Las fotos se piden con un pase que solo sirve para ver fotos y vence en un par de días: la sesión nunca va en la dirección
+function imgUrl(key){ return API_BASE+'/api/imagen/'+encodeURIComponent(key)+'?t='+(paseFotos||'sin-pase'); }
+let paseFotos=null, paseAt=0;
+try{ const g=JSON.parse(localStorage.getItem('viaticos_pase')||'null'); if(g && Date.now()-g.at<864e5){ paseFotos=g.p; paseAt=g.at; } }catch(e){ /* nada */ }
+function guardarPase(p){
+  if(!p) return;
+  const viejo=paseFotos||'sin-pase'; paseFotos=p; paseAt=Date.now();
+  try{ localStorage.setItem('viaticos_pase', JSON.stringify({p, at:paseAt})); }catch(e){ /* nada */ }
+  if(viejo!==p) document.querySelectorAll('img').forEach(i=>{   // las fotos que se dibujaron antes de tener el pase
+    if((i.getAttribute('src')||'').endsWith('?t='+viejo)) i.src=i.src.replace('?t='+viejo,'?t='+p);
+    if((i.dataset.full||'').endsWith('?t='+viejo)) i.dataset.full=i.dataset.full.replace('?t='+viejo,'?t='+p);
+  });
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && session?.token && Date.now()-paseAt>6*36e5) chequearSesion().catch(()=>null); });
 
 /* Export a Excel (.xlsx) con formato: encabezado con la marca, columnas con
    ancho, montos con formato de moneda y una fila de totales. ExcelJS del CDN. */
@@ -2332,7 +2351,7 @@ function ensureExcelJS(){
   if(_exceljs) return _exceljs;
   _exceljs=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz'; s.crossOrigin='anonymous';
     s.onload=()=>res(window.ExcelJS);
     s.onerror=()=>{ _exceljs=null; rej(new Error('no pude cargar el generador de Excel (revisá la conexión)')); };
     document.head.appendChild(s);
@@ -2400,7 +2419,7 @@ function ensureJsPDF(){
   if(_jspdf) return _jspdf;
   _jspdf=new Promise((res,rej)=>{
     const s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.integrity='sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'; s.crossOrigin='anonymous';
     s.onload=()=>res(window.jspdf.jsPDF);
     s.onerror=()=>{ _jspdf=null; rej(new Error('no pude cargar el generador (revisá la conexión)')); };
     document.head.appendChild(s);
@@ -3075,6 +3094,7 @@ async function accesoDesdePortal(){
     const d = await res2.json().catch(() => ({}));
     if (!res2.ok || !d.user) throw new Error(d.error || 'No se pudo ingresar.');
     session = { token: r.token, user: d.user };
+    guardarPase(d.pase_fotos);
     localStorage.setItem('viaticos_session', JSON.stringify(session));
     localStorage.setItem('herr_portal', r.ve_portal === false ? '0' : '1');
     localStorage.setItem('herr_uid', String(r.usuario?.id || ''));
