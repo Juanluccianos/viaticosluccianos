@@ -1943,12 +1943,17 @@ function abrirEdicionGasto(g){
   $('#r-local-id').value = g.local_id||'';
   $('#r-local-search').value = g.local||'';
   $('#r-observaciones').value = g.observaciones||'';
+  // Ya está en Shares: se puede mirar, pero no corregir ni eliminar
+  const enShares = g.efectivo_estado==='cargada';
+  if(enShares){ $('#review-title').textContent='Ver viático'; $('#review-note').innerHTML='<b>Ya está en Shares: consultá con contabilidad.</b> No se puede corregir ni eliminar desde acá.'; }
   $('#review-save').disabled=false; $('#review-save').textContent='Guardar cambios';
-  $('#review-delete').classList.remove('hidden');
+  $('#review-save').classList.toggle('hidden', enShares);
+  $('#review-delete').classList.toggle('hidden', enShares);
   $('#review-bg').classList.remove('hidden');
 }
 function resetReviewModoCreacion(){
   editandoGastoId = null;
+  $('#review-save').classList.remove('hidden');
   $('#review-delete').classList.add('hidden');
   $('#review-title').textContent = 'Revisá los datos';
   $('#review-note').innerHTML = '<span class="ai-badge"><span class="icon" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><path d="M12 2 14 9 21 12 14 15 12 22 10 15 3 12 10 9Z"/></svg></span> Leído con IA</span> &nbsp;Corregí lo que haga falta antes de guardar.';
@@ -1963,7 +1968,7 @@ $('#review-delete').addEventListener('click', async ()=>{
     if(resp && resp.drive && resp.drive.ok===false) toast('Viático eliminado (el comprobante en Drive no se borró: '+(resp.drive.motivo||'?')+')', 7000);
     else toast('Viático eliminado');
     loadSupGastos();
-  }).catch(ex => toast('No se eliminó el viático: '+ex.message, 7000));
+  }).catch(ex => { toast('No se eliminó el viático. '+ex.message, 9000); loadSupGastos(); });
 });
 
 /* ---- combo buscador de local ---- */
@@ -2041,6 +2046,7 @@ $('#review-save').addEventListener('click', async ()=>{
       $('#sup-periodo').value = periodoActual();
       loadSupGastos();
     }catch(ex){
+      if(idEdit && /Ya está en Shares/.test(ex.message)){ toast('No se guardaron los cambios. '+ex.message, 9000); loadSupGastos(); return; }
       if(!capturedBlob && !editandoGastoId && $('#review-bg').classList.contains('hidden')){ capturedBlob=blob; editandoGastoId=idEdit; $('#review-bg').classList.remove('hidden'); toast('No se guardó: '+ex.message+'. Revisá y volvé a intentar.', 7000); }
       else toast('No se guardó un viático: '+ex.message+'. Volvé a cargarlo.', 9000);
     }
